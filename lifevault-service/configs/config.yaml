@@ -1,0 +1,88 @@
+server:
+  http:
+    network: tcp
+    addr: 0.0.0.0:10005
+    timeout: 30s
+    allowed_origins: []
+  grpc:
+    network: tcp
+    addr: 0.0.0.0:11005
+    timeout: 30s
+
+data:
+  database:
+    driver: mysql
+    host: "${DB_HOST}"
+    port: "${DB_PORT}"
+    username: "${DB_USER}"
+    password: "${DB_PASSWORD}"
+    database: "${DB_NAME}"
+    charset: utf8mb4
+    parseTime: true
+    # All application timestamps are UTC; keep API and workers on one database time base.
+    loc: UTC
+    # Size per instance: instances * max_open_conns must fit MySQL's connection budget.
+    max_open_conns: ${DB_MAX_OPEN_CONNS:10}
+    max_idle_conns: ${DB_MAX_IDLE_CONNS:5}
+    conn_max_lifetime: "${DB_CONN_MAX_LIFETIME:1800s}"
+    conn_max_idle_time: "${DB_CONN_MAX_IDLE_TIME:300s}"
+    connect_timeout: "${DB_CONNECT_TIMEOUT:5s}"
+    read_timeout: "${DB_READ_TIMEOUT:30s}"
+    write_timeout: "${DB_WRITE_TIMEOUT:30s}"
+  redis:
+    network: tcp
+    addr: "${REDIS_ADDR:127.0.0.1:6379}"
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+
+logging:
+  level: INFO
+  file:
+    path: ./
+    name: "lifevault-service.log"
+    maxSize: 10
+    maxBackups: 5
+    maxAge: 30
+    compress: false
+
+auth:
+  jwt_secret: "${AUTH_JWT_SECRET}"
+  access_ttl: "${AUTH_ACCESS_TTL:900s}"
+  refresh_ttl: "${AUTH_REFRESH_TTL:604800s}"
+  cookie_secure: ${AUTH_COOKIE_SECURE:false}
+  cookie_domain: "${AUTH_COOKIE_DOMAIN}"
+  # Budgets are per API instance; divide desired fleet budget by instance count.
+  login_max_attempts_per_minute: ${AUTH_LOGIN_MAX_ATTEMPTS_PER_MINUTE:10}
+  login_max_requests_per_ip: ${AUTH_LOGIN_MAX_REQUESTS_PER_IP:60}
+  login_max_concurrent: ${AUTH_LOGIN_MAX_CONCURRENT:8}
+  login_trusted_proxy_cidrs: "${AUTH_LOGIN_TRUSTED_PROXY_CIDRS:}"
+
+storage:
+  cos:
+    secret_id: "${COS_SECRET_ID}"
+    secret_key: "${COS_SECRET_KEY}"
+    region: "${COS_REGION}"
+    bucket: "${COS_BUCKET}"
+    app_id: "${COS_APP_ID}"
+    object_prefix: "${COS_OBJECT_PREFIX:lifevault/dev}"
+    upload_ttl: "${COS_UPLOAD_TTL:900s}"
+    url_ttl: "${COS_URL_TTL:300s}"
+    max_image_bytes: ${MEDIA_MAX_IMAGE_BYTES:0}
+    max_video_bytes: ${MEDIA_MAX_VIDEO_BYTES:0}
+
+worker:
+  concurrency: 1
+  poll_interval: 2s
+  lease_ttl: 300s
+  task_timeout: 600s
+  recycle_interval: 3600s
+  temp_root: "${MEDIA_TEMP_ROOT}"
+  min_free_bytes: ${MEDIA_MIN_FREE_BYTES:0}
+  workspace_budget_bytes: ${MEDIA_WORKSPACE_BUDGET_BYTES:0}
+  max_original_bytes: ${MEDIA_MAX_ORIGINAL_BYTES:0}
+  max_cover_bytes: ${MEDIA_MAX_COVER_BYTES:0}
+  temp_retention: "${MEDIA_TEMP_RETENTION:0s}"
+  heartbeat_interval: "${MEDIA_HEARTBEAT_INTERVAL:60s}"
+  max_image_pixels: ${MEDIA_MAX_IMAGE_PIXELS:0}
+  image_process_max_memory_bytes: ${MEDIA_IMAGE_PROCESS_MAX_MEMORY_BYTES:2147483648}
+  max_video_duration: "${MEDIA_MAX_VIDEO_DURATION:0s}"

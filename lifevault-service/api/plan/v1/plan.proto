@@ -1,0 +1,124 @@
+syntax = "proto3";
+
+package plan.v1;
+
+import "google/api/annotations.proto";
+import "common/v1/cover.proto";
+
+option go_package = "lifevault-service/api/all-pb-go/v1;v1";
+
+service Plan {
+  rpc CreatePlan (CreatePlanRequest) returns (CreatePlanReply) {
+    option (google.api.http) = {
+      post: "/v1/user/plans/create"
+      body: "*"
+    };
+  }
+
+  rpc GetPlan (GetPlanRequest) returns (GetPlanReply) {
+    option (google.api.http) = {
+      get: "/v1/user/plans/get/{id}"
+    };
+  }
+
+  rpc ListPlans (ListPlansRequest) returns (ListPlansReply) {
+    option (google.api.http) = {
+      get: "/v1/user/plans/list"
+    };
+  }
+
+  rpc UpdatePlan (UpdatePlanRequest) returns (UpdatePlanReply) {
+    option (google.api.http) = {
+      post: "/v1/user/plans/update"
+      body: "*"
+    };
+  }
+
+  rpc DeletePlan (DeletePlanRequest) returns (DeletePlanReply) {
+    option (google.api.http) = {
+      post: "/v1/user/plans/delete"
+      body: "*"
+    };
+  }
+}
+
+message PlanInfo {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+  string created_at = 4;
+  string updated_at = 5;
+  int32 event_count = 6;
+  repeated common.v1.EventCoverInfo covers = 7;
+}
+
+message CreatePlanRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message GetPlanRequest {
+  int32 id = 1;
+}
+
+message ListPlansRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message UpdatePlanRequest {
+  int32 id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message DeletePlanRequest {
+  int32 id = 1;
+}
+
+message CreatePlanReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    PlanInfo plan = 1;
+  }
+  Data data = 3;
+}
+
+message GetPlanReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    PlanInfo plan = 1;
+  }
+  Data data = 3;
+}
+
+message ListPlansReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated PlanInfo items = 1;
+    int32 total = 2;
+    string next_page_token = 3;
+  }
+  Data data = 3;
+}
+
+message UpdatePlanReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    PlanInfo plan = 1;
+  }
+  Data data = 3;
+}
+
+message DeletePlanReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    int32 id = 1;
+  }
+  Data data = 3;
+}

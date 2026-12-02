@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package auth.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "lifevault-service/api/all-pb-go/v1;v1";
+
+service Auth {
+  rpc Login (LoginRequest) returns (LoginReply) {
+    option (google.api.http) = {
+      post: "/v1/public/auth/login"
+      body: "*"
+    };
+  }
+
+  rpc Refresh (RefreshRequest) returns (RefreshReply) {
+    option (google.api.http) = {
+      post: "/v1/public/auth/refresh"
+      body: "*"
+    };
+  }
+
+  rpc Logout (LogoutRequest) returns (LogoutReply) {
+    option (google.api.http) = {
+      post: "/v1/user/auth/logout"
+      body: "*"
+    };
+  }
+
+  rpc LogoutAll (LogoutAllRequest) returns (LogoutAllReply) {
+    option (google.api.http) = {
+      post: "/v1/user/auth/logoutAll"
+      body: "*"
+    };
+  }
+
+  rpc GetAccount (GetAccountRequest) returns (GetAccountReply) {
+    option (google.api.http) = {
+      get: "/v1/user/account/get"
+    };
+  }
+
+  rpc ChangePassword (ChangePasswordRequest) returns (ChangePasswordReply) {
+    option (google.api.http) = {
+      post: "/v1/user/account/changePassword"
+      body: "*"
+    };
+  }
+}
+
+message AccountInfo {
+  int32 id = 1;
+  string username = 2;
+  int32 status = 3;
+  string created_at = 4;
+  string updated_at = 5;
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RefreshRequest {}
+
+message LogoutRequest {}
+
+message LogoutAllRequest {}
+
+message GetAccountRequest {}
+
+message ChangePasswordRequest {
+  string current_password = 1;
+  string new_password = 2;
+}
+
+message LoginReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    AccountInfo account = 1;
+  }
+  Data data = 3;
+}
+
+message RefreshReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {}
+  Data data = 3;
+}
+
+message LogoutReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {}
+  Data data = 3;
+}
+
+message LogoutAllReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {}
+  Data data = 3;
+}
+
+message GetAccountReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    AccountInfo account = 1;
+  }
+  Data data = 3;
+}
+
+message ChangePasswordReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {}
+  Data data = 3;
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">LifeVault</title>
+  <desc id="desc">A simple vault mark</desc>
+  <rect width="128" height="128" rx="28" fill="#172033"/>
+  <path d="M31 35h66v14H31zM39 56h50v14H39zM31 77h66v14H31z" fill="#f5f7fb"/>
+  <circle cx="64" cy="64" r="9" fill="#5eead4"/>
+</svg>

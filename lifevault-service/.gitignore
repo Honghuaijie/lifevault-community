@@ -1,0 +1,6 @@
+bin/
+*.log
+*.out
+openapi.yaml
+/configs/.env
+/docs/superpowers

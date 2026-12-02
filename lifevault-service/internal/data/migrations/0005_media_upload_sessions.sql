@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS media_upload_sessions (
+  id VARCHAR(64) NOT NULL,
+  created_at DATETIME(3) NOT NULL,
+  updated_at DATETIME(3) NOT NULL,
+  owner_id BIGINT UNSIGNED NOT NULL,
+  event_id BIGINT UNSIGNED NOT NULL,
+  object_key VARCHAR(512) NOT NULL,
+  original_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(127) NOT NULL,
+  media_type VARCHAR(32) NOT NULL,
+  size_bytes BIGINT NOT NULL,
+  sha256 VARCHAR(128) NOT NULL,
+  status VARCHAR(32) NOT NULL,
+  expires_at DATETIME(3) NOT NULL,
+  confirmed_at DATETIME(3) DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY idx_media_upload_sessions_owner_event_status_expires (owner_id, event_id, status, expires_at),
+  KEY fk_media_upload_sessions_event (event_id),
+  CONSTRAINT fk_media_upload_sessions_event FOREIGN KEY (event_id) REFERENCES events (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

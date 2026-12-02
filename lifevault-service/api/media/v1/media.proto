@@ -1,0 +1,306 @@
+syntax = "proto3";
+
+package media.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "lifevault-service/api/all-pb-go/v1;v1";
+
+// Media API 使用两段式上传：前端先向后端申请授权，再使用 cos-js-sdk-v5
+// 的 uploadFile 直传私有 COS，上传完成后只回调 ConfirmUpload，后端不接收大文件
+// multipart。
+service Media {
+  rpc PrepareUpload (PrepareUploadRequest) returns (PrepareUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/prepareUpload"
+      body: "*"
+    };
+  }
+
+  rpc ConfirmUpload (ConfirmUploadRequest) returns (ConfirmUploadReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/confirmUpload"
+      body: "*"
+    };
+  }
+
+  rpc ListMedia (ListMediaRequest) returns (ListMediaReply) {
+    option (google.api.http) = {
+      get: "/v1/user/media/list"
+    };
+  }
+
+  rpc GetMedia (GetMediaRequest) returns (GetMediaReply) {
+    option (google.api.http) = {
+      get: "/v1/user/media/get/{id}"
+    };
+  }
+
+  rpc CreateURL (CreateURLRequest) returns (CreateURLReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/createUrl"
+      body: "*"
+    };
+  }
+
+  rpc DeleteMedia (DeleteMediaRequest) returns (DeleteMediaReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/delete"
+      body: "*"
+    };
+  }
+
+  rpc BatchDeleteMedia (BatchDeleteMediaRequest) returns (BatchDeleteMediaReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/batchDelete"
+      body: "*"
+    };
+  }
+
+  rpc ListDeletedMedia (ListDeletedMediaRequest) returns (ListDeletedMediaReply) {
+    option (google.api.http) = {
+      get: "/v1/user/media/deletedList"
+    };
+  }
+
+  rpc RestoreMedia (RestoreMediaRequest) returns (RestoreMediaReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/restore"
+      body: "*"
+    };
+  }
+
+  rpc PermanentlyDeleteMedia (PermanentlyDeleteMediaRequest) returns (PermanentlyDeleteMediaReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/permanentlyDelete"
+      body: "*"
+    };
+  }
+
+  rpc RetryProcessing (RetryProcessingRequest) returns (RetryProcessingReply) {
+    option (google.api.http) = {
+      post: "/v1/user/media/retryProcessing"
+      body: "*"
+    };
+  }
+}
+
+message UploadCredentialInfo {
+  string temporary_secret_id = 1;
+  string temporary_secret_key = 2;
+  string session_token = 3;
+  string expired_at = 4;
+  string region = 5;
+  string bucket = 6;
+}
+
+message DuplicateMediaHint {
+  int32 media_id = 1;
+  string status = 2;
+  bool deleted = 3;
+}
+
+message MediaInfo {
+  int32 id = 1;
+  int32 event_id = 2;
+  string media_type = 3;
+  string upload_status = 4;
+  string processing_status = 5;
+  string original_name = 6;
+  string mime_type = 7;
+  int64 size_bytes = 8;
+  string sha256 = 9;
+  reserved 10, 11, 12, 13;
+  reserved "original_object_key", "preview_object_key", "thumbnail_object_key", "cover_object_key";
+  string processing_error = 14;
+  string processed_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  string fingerprint = 18;
+}
+
+message DeletedMediaInfo {
+  int32 id = 1;
+  int32 event_id = 2;
+  string media_type = 3;
+  string upload_status = 4;
+  string processing_status = 5;
+  string original_name = 6;
+  string mime_type = 7;
+  int64 size_bytes = 8;
+  string sha256 = 9;
+  reserved 10, 11, 12, 13;
+  reserved "original_object_key", "preview_object_key", "thumbnail_object_key", "cover_object_key";
+  string processing_error = 14;
+  string processed_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  string deleted_at = 18;
+  string purge_at = 19;
+  string fingerprint = 20;
+}
+
+message PrepareUploadRequest {
+  int32 event_id = 1;
+  string original_name = 2;
+  string mime_type = 3;
+  int64 size_bytes = 4;
+  string fingerprint = 6;
+  // Existing session to renew without changing the COS object key.
+  string upload_id = 7;
+}
+
+message ConfirmUploadRequest {
+  string upload_id = 1;
+}
+
+message ListMediaRequest {
+  int32 event_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message GetMediaRequest {
+  int32 id = 1;
+}
+
+message CreateURLRequest {
+  int32 id = 1;
+  string usage = 2;
+}
+
+message DeleteMediaRequest {
+  int32 id = 1;
+}
+
+message BatchDeleteMediaRequest {
+  repeated int32 ids = 1;
+}
+
+message ListDeletedMediaRequest {
+  int32 event_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message RestoreMediaRequest {
+  int32 id = 1;
+}
+
+message PermanentlyDeleteMediaRequest {
+  int32 id = 1;
+}
+
+message RetryProcessingRequest {
+  int32 id = 1;
+}
+
+message PrepareUploadReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    string upload_id = 1;
+    string object_key = 2;
+    UploadCredentialInfo credential = 3;
+    DuplicateMediaHint duplicate = 4;
+    bool uploaded = 5;
+  }
+  Data data = 3;
+}
+
+message ConfirmUploadReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    MediaInfo media = 1;
+  }
+  Data data = 3;
+}
+
+message ListMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated MediaInfo items = 1;
+    int32 total = 2;
+    string next_page_token = 3;
+  }
+  Data data = 3;
+}
+
+message GetMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    MediaInfo media = 1;
+  }
+  Data data = 3;
+}
+
+message CreateURLReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    string usage = 1;
+    string url = 2;
+    string expired_at = 3;
+  }
+  Data data = 3;
+}
+
+message DeleteMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    DeletedMediaInfo media = 1;
+  }
+  Data data = 3;
+}
+
+message BatchDeleteMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated DeletedMediaInfo items = 1;
+    int32 total = 2;
+  }
+  Data data = 3;
+}
+
+message ListDeletedMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated DeletedMediaInfo items = 1;
+    int32 total = 2;
+    string next_page_token = 3;
+  }
+  Data data = 3;
+}
+
+message RestoreMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    MediaInfo media = 1;
+  }
+  Data data = 3;
+}
+
+message PermanentlyDeleteMediaReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    int32 id = 1;
+  }
+  Data data = 3;
+}
+
+message RetryProcessingReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    MediaInfo media = 1;
+  }
+  Data data = 3;
+}

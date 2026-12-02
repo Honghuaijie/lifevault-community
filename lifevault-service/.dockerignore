@@ -1,0 +1,7 @@
+.git
+.gitignore
+configs/.env
+bin/
+*.log
+*.out
+openapi.yaml

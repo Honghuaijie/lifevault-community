@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package common.v1;
+
+option go_package = "lifevault-service/api/all-pb-go/v1;v1";
+
+message EventCoverInfo {
+  int32 event_id = 1;
+  int32 latest_media_id = 2;
+  string latest_uploaded_at = 3;
+  string latest_processing_status = 4;
+  int32 display_media_id = 5;
+  string display_media_type = 6;
+  string display_usage = 7;
+}

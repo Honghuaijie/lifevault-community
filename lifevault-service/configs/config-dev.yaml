@@ -1,0 +1,13 @@
+server:
+  http:
+    addr: 0.0.0.0:10005
+    allowed_origins:
+      - http://localhost:5173
+      - http://127.0.0.1:5173
+  grpc:
+    addr: 0.0.0.0:11005
+
+logging:
+  level: DEBUG
+  file:
+    path: /logs

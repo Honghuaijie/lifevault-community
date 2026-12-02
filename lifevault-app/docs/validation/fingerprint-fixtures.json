@@ -1,0 +1,29 @@
+{
+  "generator": "Existing lifevault-web/src/utils/hash.ts fingerprintFile; byte[i] = (i * 31 + 17) % 256",
+  "cases": [
+    {
+      "size": 0,
+      "fingerprint": "c1185a951d16285ccecc5eb8bcfe872be9fce8c8e609fc1145ade5a5188d4dcf"
+    },
+    {
+      "size": 1,
+      "fingerprint": "0da2a1e48a018821d6fb32aa5213d6cf0f27c12812675e5c56c0e98525ac491c"
+    },
+    {
+      "size": 196608,
+      "fingerprint": "8c808065210cad74387863ca45ed0df40e1a8c347a2375e01114e578ce98332a"
+    },
+    {
+      "size": 196609,
+      "fingerprint": "031d992715c102487dfbab44f73b5ea6c379d3798a36f79d4b03ea872bf5a654"
+    },
+    {
+      "size": 196611,
+      "fingerprint": "f59bc0a1218e58c85757e002acd146eacf3bc79be12f63125dbf2cd07aba46c4"
+    },
+    {
+      "size": 10737418241,
+      "fingerprint": "c1c070b95de16c211a7a3898b617204ef6de8e60f57184f9e4f7658c8a146ac9"
+    }
+  ]
+}

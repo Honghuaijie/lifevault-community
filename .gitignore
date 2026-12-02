@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+signing.properties
+deployment.local.properties
+local.properties
+node_modules/
+dist/
+.idea/
+.DS_Store

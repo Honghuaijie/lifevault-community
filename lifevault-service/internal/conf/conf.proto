@@ -1,0 +1,120 @@
+syntax = "proto3";
+
+package kratos.api;
+
+option go_package = "lifevault-service/internal/conf;conf";
+
+import "google/protobuf/duration.proto";
+
+message Bootstrap {
+  Server server = 1;
+  Data data = 2;
+  Logging logging = 3;
+  Auth auth = 4;
+  Storage storage = 5;
+  Worker worker = 6;
+}
+
+message Server {
+  message HTTP {
+    string network = 1;
+    string addr = 2;
+    google.protobuf.Duration timeout = 3;
+    repeated string allowed_origins = 4;
+  }
+  message GRPC {
+    string network = 1;
+    string addr = 2;
+    google.protobuf.Duration timeout = 3;
+  }
+  HTTP http = 1;
+  GRPC grpc = 2;
+}
+
+message Data {
+  message Database {
+    string driver = 1;
+    string host = 2;
+    string port = 3;
+    string username = 4;
+    string password = 5;
+    string database = 6;
+    string charset = 7;
+    bool parseTime = 8;
+    string loc = 9;
+    int32 max_open_conns = 10;
+    int32 max_idle_conns = 11;
+    google.protobuf.Duration conn_max_lifetime = 12;
+    google.protobuf.Duration conn_max_idle_time = 13;
+    google.protobuf.Duration connect_timeout = 14;
+    google.protobuf.Duration read_timeout = 15;
+    google.protobuf.Duration write_timeout = 16;
+  }
+  message Redis {
+    string network = 1;
+    string addr = 2;
+    google.protobuf.Duration read_timeout = 3;
+    google.protobuf.Duration write_timeout = 4;
+  }
+  Database database = 1;
+  Redis redis = 2;
+}
+
+message Logging {
+  string level = 1;
+  File file = 2;
+  message File {
+    string path = 1;
+    string name = 2;
+    int32 maxSize = 3;
+    int32 maxBackups = 4;
+    int32 maxAge = 5;
+    bool compress = 6;
+  }
+}
+
+message Auth {
+  string jwt_secret = 1;
+  google.protobuf.Duration access_ttl = 2;
+  google.protobuf.Duration refresh_ttl = 3;
+  bool cookie_secure = 4;
+  string cookie_domain = 5;
+  int32 login_max_attempts_per_minute = 6;
+  int32 login_max_requests_per_ip = 7;
+  int32 login_max_concurrent = 8;
+  string login_trusted_proxy_cidrs = 9;
+}
+
+message Storage {
+  message COS {
+    string secret_id = 1;
+    string secret_key = 2;
+    string region = 3;
+    string bucket = 4;
+    string app_id = 5;
+    string object_prefix = 6;
+    google.protobuf.Duration upload_ttl = 7;
+    google.protobuf.Duration url_ttl = 8;
+    int64 max_image_bytes = 9;
+    int64 max_video_bytes = 10;
+  }
+  COS cos = 1;
+}
+
+message Worker {
+  int32 concurrency = 1;
+  google.protobuf.Duration poll_interval = 2;
+  google.protobuf.Duration lease_ttl = 3;
+  google.protobuf.Duration task_timeout = 4;
+  google.protobuf.Duration recycle_interval = 5;
+  string temp_root = 6;
+  int64 min_free_bytes = 7;
+  int64 workspace_budget_bytes = 8;
+  int64 max_original_bytes = 9;
+  int64 max_cover_bytes = 10;
+  google.protobuf.Duration temp_retention = 11;
+  google.protobuf.Duration heartbeat_interval = 12;
+  int64 max_image_pixels = 13;
+  google.protobuf.Duration max_video_duration = 14;
+  int64 image_process_max_memory_bytes = 15;
+}

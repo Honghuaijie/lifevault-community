@@ -1,0 +1,251 @@
+syntax = "proto3";
+
+package event.v1;
+
+import "google/api/annotations.proto";
+import "common/v1/cover.proto";
+
+option go_package = "lifevault-service/api/all-pb-go/v1;v1";
+
+service Event {
+  // 普通登录用户仅可选择本事件内可用的媒体；0 恢复自动封面。
+  rpc SetEventCover (SetEventCoverRequest) returns (SetEventCoverReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/setCover"
+      body: "*"
+    };
+  }
+
+  rpc CreateEvent (CreateEventRequest) returns (CreateEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/create"
+      body: "*"
+    };
+  }
+
+  rpc GetEvent (GetEventRequest) returns (GetEventReply) {
+    option (google.api.http) = {
+      get: "/v1/user/events/get/{id}"
+    };
+  }
+
+  rpc ListEvents (ListEventsRequest) returns (ListEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/user/events/list"
+    };
+  }
+
+  rpc UpdateEvent (UpdateEventRequest) returns (UpdateEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/update"
+      body: "*"
+    };
+  }
+
+  rpc MoveEvent (MoveEventRequest) returns (MoveEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/move"
+      body: "*"
+    };
+  }
+
+  rpc DeleteEvent (DeleteEventRequest) returns (DeleteEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/delete"
+      body: "*"
+    };
+  }
+
+  rpc ListDeletedEvents (ListDeletedEventsRequest) returns (ListDeletedEventsReply) {
+    option (google.api.http) = {
+      get: "/v1/user/events/deletedList"
+    };
+  }
+
+  rpc RestoreEvent (RestoreEventRequest) returns (RestoreEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/restore"
+      body: "*"
+    };
+  }
+
+  rpc PermanentlyDeleteEvent (PermanentlyDeleteEventRequest) returns (PermanentlyDeleteEventReply) {
+    option (google.api.http) = {
+      post: "/v1/user/events/permanentlyDelete"
+      body: "*"
+    };
+  }
+}
+
+message EventInfo {
+  int32 id = 1;
+  int32 plan_id = 2;
+  string name = 3;
+  string event_date = 4;
+  string location = 5;
+  string note_json = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  common.v1.EventCoverInfo cover = 9;
+  int32 cover_media_id = 10;
+}
+
+message DeletedEventInfo {
+  int32 id = 1;
+  int32 plan_id = 2;
+  string name = 3;
+  string event_date = 4;
+  string location = 5;
+  string note_json = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  string deleted_at = 9;
+  string purge_at = 10;
+}
+
+message CreateEventRequest {
+  int32 plan_id = 1;
+  string name = 2;
+  string event_date = 3;
+  string location = 4;
+  string note_json = 5;
+}
+
+message GetEventRequest {
+  int32 id = 1;
+}
+
+message ListEventsRequest {
+  int32 plan_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message UpdateEventRequest {
+  int32 id = 1;
+  string name = 2;
+  string event_date = 3;
+  string location = 4;
+  string note_json = 5;
+}
+
+message MoveEventRequest {
+  int32 id = 1;
+  int32 target_plan_id = 2;
+}
+
+message DeleteEventRequest {
+  int32 id = 1;
+}
+
+message ListDeletedEventsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message RestoreEventRequest {
+  int32 id = 1;
+}
+
+message PermanentlyDeleteEventRequest {
+  int32 id = 1;
+}
+
+message CreateEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message GetEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message ListEventsReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated EventInfo items = 1;
+    int32 total = 2;
+    string next_page_token = 3;
+  }
+  Data data = 3;
+}
+
+message UpdateEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message MoveEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message DeleteEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    DeletedEventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message ListDeletedEventsReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    repeated DeletedEventInfo items = 1;
+    int32 total = 2;
+    string next_page_token = 3;
+  }
+  Data data = 3;
+}
+
+message RestoreEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
+
+message PermanentlyDeleteEventReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    int32 id = 1;
+  }
+  Data data = 3;
+}
+
+message SetEventCoverRequest {
+  int32 id = 1;
+  int32 media_id = 2;
+}
+
+message SetEventCoverReply {
+  int32 code = 1;
+  string message = 2;
+  message Data {
+    EventInfo event = 1;
+  }
+  Data data = 3;
+}
